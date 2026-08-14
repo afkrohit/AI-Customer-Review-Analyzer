@@ -1,0 +1,357 @@
+{
+  "name": "My workflow 2",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "5c0e097d-d438-4c22-9b95-13f7f6c6356c",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Loop over input items and add a new field called 'myNewField' to the JSON of each one\nreturn [\n  {\n    json: {\n      customerName: \"Rahul\",\n      product: \"Wireless Mouse\",\n      rating: 5,\n      review: \"Excellent mouse! Very smooth and comfortable to use.\"\n    }\n  },\n  {\n    json: {\n      customerName: \"Priya\",\n      product: \"Bluetooth Headphones\",\n      rating: 2,\n      review: \"The sound quality is poor and the battery drains very quickly.\"\n    }\n  },\n  {\n    json: {\n      customerName: \"Amit\",\n      product: \"Laptop Stand\",\n      rating: 4,\n      review: \"Good quality and sturdy. Very useful for my work.\"\n    }\n  },\n  {\n    json: {\n      customerName: \"Sneha\",\n      product: \"USB Keyboard\",\n      rating: 1,\n      review: \"The keyboard stopped working after only a few days.\"\n    }\n  },\n  {\n    json: {\n      customerName: \"Arjun\",\n      product: \"Webcam\",\n      rating: 3,\n      review: \"The camera is okay, but the video quality could be better.\"\n    }\n  }\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        224,
+        0
+      ],
+      "id": "58389d6e-4b21-40cb-8ee9-41776d7e40ce",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "You are an AI customer support review analysis agent for an e-commerce company.\n\nAnalyze this customer review:\n\nCustomer Name: {{ $json.customerName }}\nProduct: {{ $json.product }}\nRating: {{ $json.rating }}\nReview: {{ $json.review }}\n\nDetermine:\n\n1. Sentiment: Positive, Negative, or Neutral\n2. Priority: Low, Medium, or High\n3. Generate a professional and polite reply to the customer.\n\nReturn your answer in exactly this format:\n\nSentiment: <Positive/Negative/Neutral>\nPriority: <Low/Medium/High>\nReply: <professional customer reply>",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        448,
+        0
+      ],
+      "id": "74bebc14-bcba-4c99-8cff-0b33472f36d4",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "model": "llama-3.3-70b-versatile",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        320,
+        208
+      ],
+      "id": "bab6191c-b326-4d33-9d61-47143393c7e2",
+      "name": "Groq Chat Model",
+      "credentials": {
+        "groqApi": {
+          "id": "6XrDjbhVQkgMsVNR",
+          "name": "Groq account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "3da9ba4d-a1ef-49ee-b4a0-b9f970127ca2",
+              "leftValue": "={{ $json.output }}",
+              "rightValue": "=Sentiment: Positive",
+              "operator": {
+                "type": "string",
+                "operation": "contains"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        816,
+        0
+      ],
+      "id": "1c2c2856-ef0b-42b2-a17f-c3020d1ec080",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a5b4941b-4ee2-458a-9a59-8c110a72d32f",
+              "name": "sentiment",
+              "value": "Positive",
+              "type": "string"
+            },
+            {
+              "id": "2e0125e4-7bf6-4d98-b616-be64021bd5cd",
+              "name": "priority",
+              "value": "Medium",
+              "type": "string"
+            },
+            {
+              "id": "5bb50a82-8acc-48c0-8822-59d76260940d",
+              "name": "reply",
+              "value": "Thank you for your positive feedback! We're glad you had a great experience. We appreciate your support and look forward to serving you again.",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        1040,
+        -80
+      ],
+      "id": "0844f88b-e544-43c1-81bf-26d7a451a938",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "1f43e34d-fbbe-46e0-b18f-286c0a3d51a7",
+              "name": "sentiment",
+              "value": "Negative",
+              "type": "string"
+            },
+            {
+              "id": "2132b0ed-6b2b-4e71-a14a-e45ca6d93323",
+              "name": "priority",
+              "value": "High",
+              "type": "string"
+            },
+            {
+              "id": "968d40c3-5ba1-49d4-a3c2-6428ddf8124a",
+              "name": "reply",
+              "value": "We’re sorry to hear about your experience. Thank you for your feedback. We’ll work to improve this issue.",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        1040,
+        96
+      ],
+      "id": "417a8ba2-3ea1-4d63-873a-c43f93b08728",
+      "name": "Edit Fields1"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        1280,
+        -16
+      ],
+      "id": "88ee4427-e395-4273-ac93-3894c062b362",
+      "name": "Merge"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Loop over input items and add a new field called 'myNewField' to the JSON of each one\nconst items = $input.all();\n\n// Get original customer data from the first Code node\nconst originalItems = $('Code in JavaScript').all();\n\nconst totalReviews = items.length;\n\nconst positive = items.filter(\n  item => item.json.sentiment === \"Positive\"\n).length;\n\nconst negative = items.filter(\n  item => item.json.sentiment === \"Negative\"\n).length;\n\n// Calculate average rating from original data\nconst ratings = originalItems.map(\n  item => Number(item.json.rating || 0)\n);\n\nconst averageRating =\n  ratings.reduce((sum, rating) => sum + rating, 0) / ratings.length;\n\nreturn [\n  {\n    json: {\n      totalReviews,\n      positiveReviews: positive,\n      negativeReviews: negative,\n      averageRating: Number(averageRating.toFixed(2))\n    }\n  }\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1504,
+        -16
+      ],
+      "id": "1878fda1-7b27-4662-9ed6-c093a986a845",
+      "name": "Code in JavaScript1"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "c1fdfd0c-7abb-44d5-8b06-25f8c5cbea80",
+              "name": "Total Reviews",
+              "value": "={{ $json.totalReviews }}",
+              "type": "string"
+            },
+            {
+              "id": "0c1c0b3e-e50e-4f11-b66d-1ae30f4e78bf",
+              "name": "Positive Reviews",
+              "value": "={{ $json.positiveReviews }}",
+              "type": "string"
+            },
+            {
+              "id": "b3774443-39fd-436d-9a8d-bcd15ecd1ff2",
+              "name": "Negative Reviews",
+              "value": "={{ $json.negativeReviews }}",
+              "type": "string"
+            },
+            {
+              "id": "51dd670f-5b2d-4c36-81c7-a65143199454",
+              "name": "Average Rating",
+              "value": "={{ $json.averageRating }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        1728,
+        -16
+      ],
+      "id": "b1987c86-bdff-4731-940f-a4167c4fe23b",
+      "name": "Edit Fields2"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Edit Fields1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields1": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Merge": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript1": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "8913e282-2dd0-4ded-87da-0988d9c656be",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "2014d94fbebb85cfe5a872e0da0ec90723d94b8905ea2ad4b320324093a49586"
+  },
+  "nodeGroups": [],
+  "id": "LwozuTmy2xEZkMuf",
+  "tags": []
+}
